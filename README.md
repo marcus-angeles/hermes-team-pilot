@@ -5,3 +5,4 @@ A tiny text-utilities library used to pilot the Hermes agent team's delivery pip
 
 - `sentence_count(text)` — number of sentences; `.`, `!` or `?` end one (a run like `?!` or `...` counts once), unterminated text is one, blank text is 0.
 - `reading_time(text, wpm=200)` — whole minutes to read `text`, rounded up (0 for blank text, otherwise at least 1); `wpm` must be a positive integer or `ValueError` is raised.
+- `fetch_text(url, timeout=10.0)` — download an `https://` page (at most 1 MiB, strict UTF-8); other URLs or larger responses raise `ValueError`.
