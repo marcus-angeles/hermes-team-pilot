@@ -1,5 +1,6 @@
 """Core text utilities."""
 
+import math
 import re
 
 _TERMINATOR_RUN = re.compile(r"[.!?]+")
@@ -26,3 +27,18 @@ def sentence_count(text: str) -> int:
     handling: ``"3.14"`` counts as two sentences.
     """
     return sum(1 for part in _TERMINATOR_RUN.split(text) if part.strip())
+
+
+def reading_time(text: str, wpm: int = 200) -> int:
+    """Return the reading time of ``text`` in whole minutes, rounded up.
+
+    ``wpm`` is the reading speed in words per minute and must be a positive
+    ``int`` (``bool`` is rejected); otherwise ``ValueError`` is raised, even for
+    empty text. Text with no words is 0, any other text is at least 1.
+    """
+    if not isinstance(wpm, int) or isinstance(wpm, bool) or wpm <= 0:
+        raise ValueError(f"wpm must be a positive integer, got {wpm!r}")
+    words = word_count(text)
+    if words == 0:
+        return 0
+    return math.ceil(words / wpm)
