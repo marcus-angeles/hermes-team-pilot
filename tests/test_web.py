@@ -21,6 +21,22 @@ class _Response(io.BytesIO):
         return super().read(size)
 
 
+class _RedirectBody:
+    """Like HTTPResponse: read() returns b"" after close()."""
+
+    def __init__(self):
+        self.closed = False
+        self.bytes_read = 0
+
+    def read(self, size=-1):
+        data = b"" if self.closed else b"a" * (MAX_BYTES + 1)
+        self.bytes_read += len(data)
+        return data
+
+    def close(self):
+        self.closed = True
+
+
 class FetchTextTests(unittest.TestCase):
     def setUp(self):
         patcher = mock.patch.object(web._opener, "open")
@@ -106,7 +122,21 @@ class RedirectTests(unittest.TestCase):
             h for h in web._opener.handlers if isinstance(h, urllib.request.HTTPRedirectHandler)
         )
         request = urllib.request.Request("https://example.com/")
-        return handler.redirect_request(request, None, 302, "Found", Message(), newurl)
+        return handler.redirect_request(request, io.BytesIO(), 302, "Found", Message(), newurl)
+
+    def test_redirect_body_is_never_read(self):
+        handler = next(
+            h for h in web._opener.handlers if isinstance(h, urllib.request.HTTPRedirectHandler)
+        )
+        request = urllib.request.Request("https://example.com/")
+        request.timeout = 1.0
+        headers = Message()
+        headers["Location"] = "https://example.org/a"
+        body = _RedirectBody()
+        with mock.patch.object(handler, "parent", create=True) as parent:
+            handler.http_error_302(request, body, 302, "Found", headers)
+        self.assertEqual(body.bytes_read, 0)
+        self.assertEqual(parent.open.call_args.args[0].full_url, "https://example.org/a")
 
     def test_https_redirect_is_followed(self):
         self.assertEqual(self._redirect("https://example.org/a").full_url, "https://example.org/a")

@@ -17,7 +17,11 @@ class _HttpsOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         _require_https(newurl)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        request = super().redirect_request(req, fp, code, msg, headers, newurl)
+        # The stdlib calls fp.read() with no size next. Closing first stops the
+        # redirect body being buffered without limit.
+        fp.close()
+        return request
 
 
 _opener = urllib.request.build_opener(_HttpsOnlyRedirectHandler)
@@ -27,7 +31,9 @@ def fetch_text(url: str, timeout: float = 10.0) -> str:
     """Download the ``https://`` page at ``url`` and return it decoded as UTF-8.
 
     ``timeout`` (seconds) applies to each blocking socket operation, not to the
-    download as a whole. There are no retries.
+    download as a whole. There are no retries. A connection cut short can return
+    a partial page without an error. Private and local hosts are not blocked, so
+    do not pass untrusted URLs without host filtering.
 
     Raises ValueError if ``url`` or a redirect target is not https with a host, or
     if the response is larger than MAX_BYTES. UnicodeDecodeError (invalid UTF-8),
