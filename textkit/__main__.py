@@ -13,10 +13,13 @@ def main() -> None:
     path = parser.parse_args().file
     try:
         text = read_text(path)
+    except FileNotFoundError:
+        sys.exit(f'Cannot find the file "{path}".')
     except (OSError, UnicodeDecodeError):
         sys.exit(f"Could not read {path} as a UTF-8 text file.")
     # Windows editors may prefix a byte order mark, which is not a word.
-    print(word_count(text.removeprefix("\ufeff")))
+    count = word_count(text.removeprefix("\ufeff"))
+    print(f"{count} word" if count == 1 else f"{count} words")
 
 
 if __name__ == "__main__":

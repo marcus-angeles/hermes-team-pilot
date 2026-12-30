@@ -26,19 +26,28 @@ class CommandTests(unittest.TestCase):
         return result.returncode, result.stdout.strip()
 
     def test_counts_words(self):
-        self.assertEqual(self._count(b"the quick  brown fox"), (0, "4"))
+        self.assertEqual(self._count(b"the quick  brown fox"), (0, "4 words"))
+
+    def test_one_word_is_singular(self):
+        self.assertEqual(self._count(b"fox"), (0, "1 word"))
 
     def test_empty_file(self):
-        self.assertEqual(self._count(b""), (0, "0"))
+        self.assertEqual(self._count(b""), (0, "0 words"))
 
     def test_byte_order_mark_is_not_a_word(self):
-        self.assertEqual(self._count(b"\xef\xbb\xbf"), (0, "0"))
+        self.assertEqual(self._count(b"\xef\xbb\xbf"), (0, "0 words"))
+
+    def test_missing_file(self):
+        path = os.path.join(self.dir, "missing.txt")
+        result = self._run(path)
+        self.assertEqual((result.returncode, result.stdout), (1, ""))
+        self.assertEqual(result.stderr, f'Cannot find the file "{path}".\n')
 
     def test_unreadable_paths_give_one_sentence(self):
         bad = os.path.join(self.dir, "latin1.txt")
         with open(bad, "wb") as f:
             f.write(b"caf\xe9")
-        for path in (os.path.join(self.dir, "missing.txt"), self.dir, bad):
+        for path in (self.dir, bad):
             with self.subTest(path=path):
                 result = self._run(path)
                 self.assertNotEqual(result.returncode, 0)

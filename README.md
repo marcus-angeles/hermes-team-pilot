@@ -14,7 +14,7 @@ python -m textkit notes.txt
 If `notes.txt` contains `the quick  brown fox`, this prints:
 
 ```
-4
+4 words
 ```
 
 ## Functions
