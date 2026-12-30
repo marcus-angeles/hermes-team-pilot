@@ -3,6 +3,17 @@
 A tiny text-utilities library used to pilot the Hermes agent team's delivery pipeline
 (ticket → PR → QA/Security verdicts → DevOps merge). See `CONTRIBUTING.md` for the checks.
 
+## Count the words in pasted text
+
+No command line or internet needed once you have the folder (on GitHub: **Code → Download ZIP**,
+then unzip it).
+
+1. Double-click `count-words.html`. It opens in your web browser.
+2. Paste your text into the box.
+
+The number of words shows under the box, for example `4 words` for `the quick  brown fox`. It
+changes as you edit. Your text stays on your computer.
+
 ## Count the words in a file
 
 From the repository folder (Python 3.10 or newer, nothing to install):
