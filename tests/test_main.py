@@ -52,7 +52,7 @@ class CommandTests(unittest.TestCase):
                 result = self._run(path)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(result.stdout, "")
-                self.assertEqual(result.stderr, f"Could not read {path} as a UTF-8 text file.\n")
+                self.assertEqual(result.stderr, f'Could not read "{path}" as a UTF-8 text file.\n')
 
 
 if __name__ == "__main__":

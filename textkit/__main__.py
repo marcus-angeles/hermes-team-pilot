@@ -16,7 +16,7 @@ def main() -> None:
     except FileNotFoundError:
         sys.exit(f'Cannot find the file "{path}".')
     except (OSError, UnicodeDecodeError):
-        sys.exit(f"Could not read {path} as a UTF-8 text file.")
+        sys.exit(f'Could not read "{path}" as a UTF-8 text file.')
     # Windows editors may prefix a byte order mark, which is not a word.
     count = word_count(text.removeprefix("\ufeff"))
     print(f"{count} word" if count == 1 else f"{count} words")
